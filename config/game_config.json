@@ -1,0 +1,676 @@
+{
+    "meta": {
+        "version": "1.0.0",
+        "worldSeed": "gorb-seed-001"
+    },
+    "time": {
+        "hoursPerDay": 24,
+        "epochHour": 0
+    },
+    "rng": {
+        "seed": 1337
+    },
+    "drawRules": {
+        "freePerHour": 1,
+        "baseCreditsCost": 10,
+        "acceleratedCost": {
+            "formula": "BASE * (1 + 1 / (24 + EPOCH_HOURS))",
+            "perExtraDraw": true
+        },
+        "handLimit": 20,
+        "rarityWeights": {
+            "COMMON": 64,
+            "UNCOMMON": 24,
+            "RARE": 8,
+            "EPIC": 3,
+            "LEGENDARY": 1
+        },
+        "pity": [
+            {
+                "rarity": "EPIC",
+                "rollsWithoutHitMax": 30,
+                "guaranteeOne": true
+            },
+            {
+                "rarity": "LEGENDARY",
+                "rollsWithoutHitMax": 100,
+                "guaranteeOne": true
+            }
+        ],
+        "duplicateDampening": {
+            "enabled": true,
+            "weightMulIfInHand": 0.6,
+            "weightMulIfOnBoard": 0.75
+        },
+        "deckHeat": {
+            "windowHours": 6,
+            "heatPenaltyPerPlay": 0.08,
+            "minMul": 0.5
+        },
+        "synergyBoosts": {
+            "needsMinerNearIND": {
+                "ifINDWithoutNearbyMinerCellsAtLeast": 5,
+                "boostCards": [
+                    "CARD_MINER_ORE"
+                ],
+                "multiplier": 1.35
+            },
+            "needsRoads": {
+                "ifRoadlessBuildableCellsAtLeast": 30,
+                "boostCards": [
+                    "CARD_ROAD_SEG",
+                    "CARD_HUB_FREIGHT"
+                ],
+                "multiplier": 1.2
+            }
+        }
+    },
+    "resources": {
+        "CREDITS": {
+            "unit": "cr",
+            "tradable": true,
+            "bankPrice": 1
+        },
+        "GORB": {
+            "unit": "gorb",
+            "tradable": false,
+            "bankPrice": 0
+        },
+        "ORE": {
+            "unit": "t",
+            "tradable": true,
+            "bankPrice": 2,
+            "weight": 2
+        },
+        "FUEL": {
+            "unit": "u",
+            "tradable": true,
+            "bankPrice": 3,
+            "weight": 1
+        },
+        "CRYSTAL": {
+            "unit": "u",
+            "tradable": true,
+            "bankPrice": 8,
+            "weight": 1
+        },
+        "HR": {
+            "unit": "w",
+            "tradable": true,
+            "bankPrice": 6,
+            "weight": 0
+        },
+        "POWER": {
+            "unit": "kWh",
+            "tradable": false,
+            "bankPrice": 0.2,
+            "weight": 0
+        },
+        "WATER": {
+            "unit": "m3",
+            "tradable": false,
+            "bankPrice": 0.1,
+            "weight": 0
+        },
+        "SEC": {
+            "unit": "pt",
+            "tradable": false,
+            "bankPrice": 0
+        },
+        "STORAGE": {
+            "unit": "slot",
+            "tradable": false,
+            "bankPrice": 0
+        }
+    },
+    "roads": {
+        "playerRoadCostPerCellCredits": 1,
+        "edgeBaseDistance": 1,
+        "distanceMul": {
+            "GOV": 0.8,
+            "PLAYER_ROAD": 1.0,
+            "TUBE": 0.6,
+            "WARP": 0.2
+        },
+        "tollCaps": {
+            "PLAYER_ROAD": 2,
+            "TUBE": 4,
+            "WARP": 10
+        },
+        "congestion": {
+            "capacityPerHour": 80,
+            "penaltyMulPerOverUnit": 0.01
+        }
+    },
+    "districts": {
+        "gridCellSize": 16,
+        "monopolyThresholds": {
+            "transportShare": 0.6,
+            "zoneShare": 0.55
+        },
+        "majorityRent": {
+            "enabled": true,
+            "nonOwnerZoneTaxPercent": 0.05,
+            "payFrom": "zoneOwner",
+            "payTo": "districtMonopolist"
+        },
+        "roadPrivilege": {
+            "enabled": true,
+            "monopolistTollMulCap": 1.5
+        }
+    },
+    "economy": {
+        "taxRates": {
+            "RES": 0.02,
+            "COM": 0.03,
+            "IND": 0.04
+        },
+        "utilityUpkeepPerHour": {
+            "POWER_PLANT": 5,
+            "WATER_PLANT": 4
+        },
+        "happinessWeights": {
+            "health": 0.25,
+            "education": 0.2,
+            "safety": 0.2,
+            "leisure": 0.15,
+            "landValue": 0.1,
+            "pollution": -0.1
+        },
+        "pollutionDecayPerHour": 0.98
+    },
+    "structuresCatalog": {
+        "ZONE_RES_L1": {
+            "class": "ZONE",
+            "zoneKind": "RES",
+            "level": 1,
+            "upkeepPerHour": {
+                "CREDITS": 0
+            },
+            "outputsPerHour": {
+                "CREDITS": 2
+            },
+            "utilitiesPerHour": {
+                "POWER": 2,
+                "WATER": 1
+            }
+        },
+        "ZONE_COM_L1": {
+            "class": "ZONE",
+            "zoneKind": "COM",
+            "level": 1,
+            "upkeepPerHour": {
+                "CREDITS": 0
+            },
+            "outputsPerHour": {
+                "CREDITS": 3
+            },
+            "utilitiesPerHour": {
+                "POWER": 3,
+                "WATER": 1
+            }
+        },
+        "ZONE_IND_L1": {
+            "class": "ZONE",
+            "zoneKind": "IND",
+            "level": 1,
+            "upkeepPerHour": {
+                "CREDITS": 0
+            },
+            "outputsPerHour": {
+                "CREDITS": 4
+            },
+            "utilitiesPerHour": {
+                "POWER": 4,
+                "WATER": 1
+            },
+            "pollutionPerHour": 2
+        },
+        "MINER_ORE_L1": {
+            "class": "MINER",
+            "resourceOutput": {
+                "perHour": {
+                    "ORE": 2
+                },
+                "storageCap": {
+                    "ORE": 20
+                }
+            },
+            "sellConfig": {
+                "resourceId": "ORE",
+                "pricePerUnit": {
+                    "CREDITS": 2
+                },
+                "maxSellPerHour": 6,
+                "supplyRadius": 4
+            }
+        },
+        "REFINERY_L1": {
+            "class": "PROCESSOR",
+            "inputsPerHour": {
+                "ORE": 3,
+                "POWER": 10
+            },
+            "outputsPerHour": {
+                "FUEL": 2
+            },
+            "storageCap": {
+                "FUEL": 30
+            }
+        },
+        "WAREHOUSE_L1": {
+            "class": "STORAGE",
+            "addsStorage": {
+                "STORAGE": 50
+            },
+            "pathCostReductionMul": 0.9
+        },
+        "POWER_PLANT_L1": {
+            "class": "UTILITY",
+            "outputsPerHour": {
+                "POWER": 200
+            },
+            "upkeepPerHour": {
+                "CREDITS": 5,
+                "FUEL": 1
+            },
+            "pollutionPerHour": 1
+        },
+        "WATER_PLANT_L1": {
+            "class": "UTILITY",
+            "outputsPerHour": {
+                "WATER": 150
+            },
+            "upkeepPerHour": {
+                "CREDITS": 4
+            }
+        }
+    },
+    "cards": {
+        "CARD_ROAD_SEG": {
+            "name": "Road Segment",
+            "type": "TRANSPORT",
+            "rarity": "COMMON",
+            "pool": 1000,
+            "playCost": {
+                "CREDITS": 1
+            },
+            "targeting": {
+                "shape": "LINE",
+                "maxCells": 20,
+                "mustBeBuildable": true
+            },
+            "effects": [
+                {
+                    "op": "ADD_ROAD",
+                    "owner": "CARD_OWNER",
+                    "toll": 0,
+                    "kind": "PLAYER_ROAD"
+                }
+            ]
+        },
+        "CARD_HUB_FREIGHT": {
+            "name": "Freight Hub",
+            "type": "TRANSPORT",
+            "rarity": "UNCOMMON",
+            "pool": 80,
+            "playCost": {
+                "CREDITS": 40,
+                "HR": 1
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1
+            },
+            "effects": [
+                {
+                    "op": "SPAWN_STRUCTURE",
+                    "structureType": "WAREHOUSE_L1"
+                }
+            ]
+        },
+        "CARD_MINER_ORE": {
+            "name": "Ore Miner",
+            "type": "MINING",
+            "rarity": "UNCOMMON",
+            "pool": 120,
+            "playCost": {
+                "CREDITS": 40,
+                "FUEL": 1,
+                "HR": 1
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1,
+                "requiresEmptyStructure": true
+            },
+            "effects": [
+                {
+                    "op": "SPAWN_STRUCTURE",
+                    "structureType": "MINER_ORE_L1"
+                }
+            ]
+        },
+        "CARD_ZONE_RES": {
+            "name": "Hab Block",
+            "type": "ZONE",
+            "rarity": "COMMON",
+            "pool": 200,
+            "playCost": {
+                "CREDITS": 20,
+                "ORE": 2,
+                "HR": 1
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1,
+                "requiresZone": [
+                    "EMPTY"
+                ]
+            },
+            "stacking": {
+                "upgradePath": [
+                    "ZONE_RES_L1"
+                ]
+            },
+            "effects": [
+                {
+                    "op": "PLACE_OR_UPGRADE_ZONE",
+                    "zoneStructureFromStack": [
+                        "ZONE_RES_L1"
+                    ]
+                }
+            ]
+        },
+        "CARD_ZONE_COM": {
+            "name": "Trade Spire",
+            "type": "ZONE",
+            "rarity": "COMMON",
+            "pool": 200,
+            "playCost": {
+                "CREDITS": 25,
+                "ORE": 3,
+                "FUEL": 1,
+                "HR": 1
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1,
+                "requiresZone": [
+                    "EMPTY"
+                ]
+            },
+            "stacking": {
+                "upgradePath": [
+                    "ZONE_COM_L1"
+                ]
+            },
+            "effects": [
+                {
+                    "op": "PLACE_OR_UPGRADE_ZONE",
+                    "zoneStructureFromStack": [
+                        "ZONE_COM_L1"
+                    ]
+                }
+            ]
+        },
+        "CARD_ZONE_IND": {
+            "name": "Factory Pad",
+            "type": "ZONE",
+            "rarity": "COMMON",
+            "pool": 200,
+            "playCost": {
+                "CREDITS": 30,
+                "ORE": 5,
+                "FUEL": 1,
+                "HR": 1
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1,
+                "requiresZone": [
+                    "EMPTY"
+                ]
+            },
+            "stacking": {
+                "upgradePath": [
+                    "ZONE_IND_L1"
+                ]
+            },
+            "effects": [
+                {
+                    "op": "PLACE_OR_UPGRADE_ZONE",
+                    "zoneStructureFromStack": [
+                        "ZONE_IND_L1"
+                    ]
+                }
+            ]
+        },
+        "CARD_TRANS_TUBE": {
+            "name": "Cargo Tube",
+            "type": "TRANSPORT",
+            "rarity": "UNCOMMON",
+            "pool": 120,
+            "playCost": {
+                "CREDITS": 30,
+                "FUEL": 2
+            },
+            "targeting": {
+                "shape": "LINE",
+                "maxCells": 10
+            },
+            "effects": [
+                {
+                    "op": "ADD_ROAD",
+                    "owner": "CARD_OWNER",
+                    "toll": 1,
+                    "kind": "TUBE"
+                }
+            ]
+        },
+        "CARD_POWER_PLANT": {
+            "name": "Micro Reactor",
+            "type": "UTILITY",
+            "rarity": "UNCOMMON",
+            "pool": 60,
+            "playCost": {
+                "CREDITS": 60,
+                "FUEL": 2,
+                "HR": 2
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1
+            },
+            "effects": [
+                {
+                    "op": "SPAWN_STRUCTURE",
+                    "structureType": "POWER_PLANT_L1"
+                }
+            ]
+        },
+        "CARD_WATER_PLANT": {
+            "name": "Purifier",
+            "type": "UTILITY",
+            "rarity": "UNCOMMON",
+            "pool": 60,
+            "playCost": {
+                "CREDITS": 50,
+                "ORE": 2,
+                "HR": 1
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1
+            },
+            "effects": [
+                {
+                    "op": "SPAWN_STRUCTURE",
+                    "structureType": "WATER_PLANT_L1"
+                }
+            ]
+        },
+        "CARD_POLICE": {
+            "name": "Enforcement Hub",
+            "type": "POLICE",
+            "rarity": "UNCOMMON",
+            "pool": 50,
+            "playCost": {
+                "CREDITS": 120,
+                "SEC": 5
+            },
+            "targeting": {
+                "shape": "RADIUS",
+                "radius": 1,
+                "maxCells": 7
+            },
+            "effects": [
+                {
+                    "op": "ADD_AREA_EFFECT",
+                    "tag": "POLICE_ZONE",
+                    "durationHours": 999,
+                    "params": {
+                        "finePerEntry": 10
+                    }
+                }
+            ]
+        },
+        "CARD_PRISON_LOCK": {
+            "name": "Prison Lock",
+            "type": "SPECIAL",
+            "rarity": "RARE",
+            "pool": 30,
+            "playCost": {
+                "CREDITS": 50
+            },
+            "targeting": {
+                "shape": "CELL",
+                "maxCells": 1,
+                "requiresEnemyOwned": true,
+                "maxDistanceFromOwned": 3
+            },
+            "effects": [
+                {
+                    "op": "ADD_CELL_EFFECT",
+                    "tag": "PRISON_LOCK",
+                    "durationHours": 2,
+                    "params": {
+                        "finePerHour": 20,
+                        "freezeUpgrades": true
+                    }
+                }
+            ],
+            "counters": [
+                "CARD_SECURITY_DRONE"
+            ]
+        },
+        "CARD_GORBAGE_STORM": {
+            "name": "Gorbage Storm",
+            "type": "SPECIAL",
+            "rarity": "EPIC",
+            "pool": 20,
+            "playCost": {
+                "GORB": 3
+            },
+            "targeting": {
+                "shape": "RADIUS",
+                "radius": 2,
+                "maxCells": 7,
+                "maxDistanceFromOwned": 4,
+                "requiresEnemyPresence": true
+            },
+            "effects": [
+                {
+                    "op": "ADD_AREA_EFFECT",
+                    "tag": "STORM",
+                    "durationHours": 2,
+                    "params": {
+                        "transportCostMul": 2.0
+                    }
+                },
+                {
+                    "op": "DOWNGRADE_RANDOM_STRUCTURE_IN_AREA",
+                    "levels": 1,
+                    "enemyOnly": true
+                }
+            ],
+            "counters": [
+                "CARD_WEATHER_SHIELD"
+            ]
+        },
+        "CARD_WEATHER_SHIELD": {
+            "name": "Weather Shield",
+            "type": "SPECIAL",
+            "rarity": "RARE",
+            "pool": 40,
+            "playCost": {
+                "CREDITS": 40,
+                "CRYSTAL": 1
+            },
+            "targeting": {
+                "shape": "RADIUS",
+                "radius": 2,
+                "maxCells": 7
+            },
+            "effects": [
+                {
+                    "op": "NEGATE_EFFECT_TAG",
+                    "tag": "STORM",
+                    "durationHours": 2
+                }
+            ]
+        },
+        "CARD_ALLIANCE_PACT": {
+            "name": "Alliance Pact",
+            "type": "ALLIANCE",
+            "rarity": "UNCOMMON",
+            "pool": 50,
+            "playCost": {
+                "CREDITS": 100
+            },
+            "targeting": {
+                "shape": "PLAYER",
+                "maxTargets": 1
+            },
+            "effects": [
+                {
+                    "op": "FORM_ALLIANCE",
+                    "durationHours": 12,
+                    "params": {
+                        "shareMining": 0.2,
+                        "shareTransport": 0.2,
+                        "noDisastersBetween": true
+                    }
+                }
+            ]
+        }
+    },
+    "decks": {
+        "CORE": [
+            "CARD_ZONE_RES",
+            "CARD_ZONE_COM",
+            "CARD_ZONE_IND",
+            "CARD_ROAD_SEG",
+            "CARD_MINER_ORE",
+            "CARD_TRANS_TUBE",
+            "CARD_HUB_FREIGHT",
+            "CARD_POWER_PLANT",
+            "CARD_WATER_PLANT"
+        ],
+        "SPECIAL": [
+            "CARD_POLICE",
+            "CARD_PRISON_LOCK",
+            "CARD_ALLIANCE_PACT"
+        ],
+        "DISASTER": [
+            "CARD_GORBAGE_STORM",
+            "CARD_WEATHER_SHIELD"
+        ]
+    },
+    "policies": {
+        "TAX_SHIFT": {
+            "taxMul": 1.1,
+            "happinessDelta": -2
+        }
+    }
+}
