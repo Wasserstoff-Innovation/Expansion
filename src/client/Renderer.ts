@@ -7,6 +7,7 @@ import {
     TILE_SIZE,
     GridCoord
 } from '../utils/coordinates';
+import { NaturalFeature, FEATURE_VISUALS } from '../engine/NaturalFeatures';
 
 export class Renderer {
     private canvas: HTMLCanvasElement;
@@ -138,7 +139,24 @@ export class Renderer {
         // Preload visible chunks
         this.chunkSystem.preloadChunks(visibleChunks);
 
-        // Draw grid tiles for visible chunks
+        // Draw Natural Features FIRST (as background terrain)
+        const naturalFeatures = (gameState as any).naturalFeatures as NaturalFeature[] | undefined;
+        if (naturalFeatures) {
+            // Filter features visible in current viewport
+            const visibleFeatures = naturalFeatures.filter(feature => {
+                const chunkCoord = this.getChunkForGrid(feature.gridCell.x, feature.gridCell.y);
+                return visibleChunks.some(vc =>
+                    vc.chunkX === chunkCoord.chunkX && vc.chunkY === chunkCoord.chunkY
+                );
+            });
+
+            // Draw features as background terrain
+            for (const feature of visibleFeatures) {
+                this.drawNaturalFeature(feature);
+            }
+        }
+
+        // Draw grid tiles for visible chunks (on top of natural features)
         for (const chunkCoord of visibleChunks) {
             this.drawChunk(chunkCoord.chunkX, chunkCoord.chunkY);
         }
@@ -377,5 +395,167 @@ export class Renderer {
 
     getGridCell(canvasX: number, canvasY: number): { x: number; y: number } {
         return this.getGridFromScreen(canvasX, canvasY);
+    }
+
+    /**
+     * Draw natural features (highways, rivers, lakes, mountains, etc.)
+     */
+    private drawNaturalFeature(feature: NaturalFeature): void {
+        const pos = this.getScreenFromGrid(feature.gridCell.x, feature.gridCell.y);
+
+        // Draw based on feature type
+        switch (feature.type) {
+            case 'HIGHWAY':
+                // Draw highway as SOLID gray road (no arrows)
+                this.ctx.fillStyle = '#6B7280'; // Medium gray cement
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Add simple lane markings (dashed center line)
+                this.ctx.strokeStyle = '#FFFFFF';
+                this.ctx.lineWidth = 2;
+                this.ctx.setLineDash([4, 4]); // Dashed line
+                this.ctx.beginPath();
+                this.ctx.moveTo(pos.x + this.tileSize / 2, pos.y);
+                this.ctx.lineTo(pos.x + this.tileSize / 2, pos.y + this.tileSize);
+                this.ctx.stroke();
+                this.ctx.setLineDash([]); // Reset to solid
+                break;
+
+            case 'RIVER':
+                // Draw river as SOLID bright blue water (no arrows)
+                this.ctx.fillStyle = '#3B82F6'; // Bright blue
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Add subtle water texture (no animated gradient)
+                this.ctx.fillStyle = 'rgba(147, 197, 253, 0.2)'; // Light blue overlay
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+                break;
+
+            case 'LAKE':
+                // Draw lake as SOLID deep blue water (no ripples)
+                this.ctx.fillStyle = '#2563EB'; // Deep bright blue
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Add subtle lighter overlay for depth
+                this.ctx.fillStyle = 'rgba(96, 165, 250, 0.15)';
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+                break;
+
+            case 'MOUNTAIN':
+                // Draw mountain as brown terrain
+                this.ctx.fillStyle = '#92400E'; // Dark brown
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Draw triangle for mountain peak
+                this.ctx.fillStyle = '#78350F';
+                this.ctx.beginPath();
+                this.ctx.moveTo(pos.x + this.tileSize / 2, pos.y + 4);
+                this.ctx.lineTo(pos.x + 4, pos.y + this.tileSize - 4);
+                this.ctx.lineTo(pos.x + this.tileSize - 4, pos.y + this.tileSize - 4);
+                this.ctx.closePath();
+                this.ctx.fill();
+
+                // Snow cap for high elevation
+                if (feature.metadata.elevation && feature.metadata.elevation > 70) {
+                    this.ctx.fillStyle = '#FFFFFF';
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(pos.x + this.tileSize / 2, pos.y + 4);
+                    this.ctx.lineTo(pos.x + this.tileSize / 2 - 6, pos.y + 14);
+                    this.ctx.lineTo(pos.x + this.tileSize / 2 + 6, pos.y + 14);
+                    this.ctx.closePath();
+                    this.ctx.fill();
+                }
+                break;
+
+            case 'FOREST':
+                // Draw forest as bright green
+                this.ctx.fillStyle = '#16A34A'; // Bright green
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Draw tree shapes
+                this.ctx.fillStyle = '#15803D';
+                for (let i = 0; i < 4; i++) {
+                    const offsetX = (i % 2) * 16 + 8;
+                    const offsetY = Math.floor(i / 2) * 16 + 8;
+                    this.ctx.beginPath();
+                    this.ctx.arc(pos.x + offsetX, pos.y + offsetY, 5, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+                break;
+
+            case 'ORE_DEPOSIT':
+                // Draw ore deposit with brown background
+                this.ctx.fillStyle = '#92400E';
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Add ore icon
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.font = 'bold 20px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText('⛏️', pos.x + this.tileSize / 2, pos.y + this.tileSize / 2);
+                break;
+
+            case 'OIL_FIELD':
+                // Draw oil field with dark background
+                this.ctx.fillStyle = '#1F2937';
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Add oil icon
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.font = 'bold 20px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText('🛢️', pos.x + this.tileSize / 2, pos.y + this.tileSize / 2);
+                break;
+
+            case 'CRYSTAL_VEIN':
+                // Draw crystal vein with cyan background
+                this.ctx.fillStyle = '#0891B2';
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Add crystal icon
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.font = 'bold 20px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText('💎', pos.x + this.tileSize / 2, pos.y + this.tileSize / 2);
+                break;
+
+            case 'FERTILE_LAND':
+                // Draw fertile land as light green
+                this.ctx.fillStyle = '#84CC16';
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+                break;
+
+            case 'DESERT':
+                // Draw desert as sandy color
+                this.ctx.fillStyle = '#F59E0B';
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+                break;
+
+            case 'WETLAND':
+                // Draw wetland as murky green
+                this.ctx.fillStyle = '#65A30D';
+                this.ctx.fillRect(pos.x, pos.y, this.tileSize, this.tileSize);
+
+                // Add marsh grass
+                this.ctx.strokeStyle = '#3F6212';
+                this.ctx.lineWidth = 2;
+                for (let i = 0; i < 4; i++) {
+                    const x = pos.x + (i % 2) * 16 + 8;
+                    const y = pos.y + Math.floor(i / 2) * 16 + 8;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, y + 5);
+                    this.ctx.lineTo(x, y - 5);
+                    this.ctx.stroke();
+                }
+                break;
+        }
+
+        // Add subtle border
+        this.ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+        this.ctx.lineWidth = 1;
+        this.ctx.strokeRect(pos.x, pos.y, this.tileSize, this.tileSize);
     }
 }

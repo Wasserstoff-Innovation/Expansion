@@ -7,6 +7,8 @@ import { StateManager } from '../engine/StateManager';
 import { DebugUI } from './DebugUI';
 import { CARDS_CATALOG } from '../data/cards';
 import { screenToGrid } from '../utils/coordinates';
+import { WorldGenerator, DEFAULT_WORLD_CONFIG } from '../engine/WorldGenerator';
+import { NaturalFeature } from '../engine/NaturalFeatures';
 
 console.log("🚀 Enhanced main.ts loaded with infinite grid support!");
 
@@ -22,6 +24,14 @@ const stateManager = new StateManager(chunkSystem, {
 // Initialize game state with new systems
 const gameState = Simulation.init(chunkSystem, stateManager);
 console.log("✅ Game state initialized with infinite grid:", gameState);
+
+// Generate natural world
+const worldGenerator = new WorldGenerator(DEFAULT_WORLD_CONFIG);
+const naturalFeatures = worldGenerator.generateWorld();
+console.log(`🌍 Generated ${naturalFeatures.length} natural features`);
+
+// Store natural features in game state (we'll need to add this to types)
+(gameState as any).naturalFeatures = naturalFeatures;
 
 async function main() {
     console.log("🎮 Starting enhanced main function...");
